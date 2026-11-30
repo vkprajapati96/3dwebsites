@@ -1,0 +1,311 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<style>body{margin:0}img{max-width:100%}[hidden]{display:none!important}</style>
+<title>Hollis Clay Works</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Young+Serif&family=Onest:wght@400;500;600&display=swap">
+<style>
+/* Layout: a studio bench. Hero splits into the maker's notes (left) and a live potter's wheel (right) where the
+   visitor throws their own pot by dragging the wall, picks a glaze and fires it. Below: making process, glazes, shop. */
+:root{
+  --celadon:#dde4da;  /* ground: celadon wash */
+  --slip:#f1f1ec;     /* raw slip, cards */
+  --ink:#1f2620;
+  --ash:#6c7468;
+  --oxblood:#7a1e27;  /* the one accent: copper-red glaze */
+  --rule:rgba(31,38,32,.16);
+  --f-display:"Young Serif",Georgia,"Times New Roman",serif;
+  --f-text:"Onest",system-ui,-apple-system,"Segoe UI",sans-serif;
+  --gut-l:max(16px,env(safe-area-inset-left,0px));
+  --gut-r:max(16px,env(safe-area-inset-right,0px));
+  color-scheme:light;
+}
+*{box-sizing:border-box}
+body{background:var(--celadon);color:var(--ink);font-family:var(--f-text);font-size:17px;line-height:1.6}
+.wrap{max-width:1280px;margin:0 auto;padding-left:var(--gut-l);padding-right:var(--gut-r)}
+:focus-visible{outline:2px solid var(--oxblood);outline-offset:3px}
+h1,h2,h3{font-family:var(--f-display);font-weight:400;text-wrap:balance;margin:0}
+
+header .wrap{display:flex;justify-content:space-between;align-items:center;gap:16px;padding-block:22px}
+.logo{font-family:var(--f-display);font-size:22px;color:var(--ink);text-decoration:none}
+header nav{display:flex;gap:26px}
+header nav a{color:var(--ink);text-decoration:none}
+header nav a:hover{color:var(--oxblood)}
+@media (max-width:700px){header nav{display:none}}
+
+/* hero */
+.hero .wrap{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,7fr);gap:24px;align-items:center;padding-block:10px 60px}
+@media (max-width:900px){.hero .wrap{grid-template-columns:minmax(0,1fr)}}
+.hero h1{font-size:clamp(44px,6.4vw,92px);line-height:.98;letter-spacing:-.015em}
+.hero .lede{margin:22px 0 28px;max-width:40ch;color:var(--ash);font-size:18px}
+.bench{display:grid;gap:18px;max-width:440px}
+.bench-label{font-weight:600;font-size:15px;margin-bottom:8px}
+.glazes{display:flex;flex-wrap:wrap;gap:8px}
+.glaze{display:inline-flex;align-items:center;gap:9px;border:1px solid var(--rule);background:var(--slip);border-radius:999px;padding:7px 14px 7px 8px;font:500 15px var(--f-text);color:var(--ink);cursor:pointer}
+.glaze i{width:20px;height:20px;border-radius:50%;background:var(--c);box-shadow:inset -3px -3px 6px rgba(0,0,0,.25),inset 2px 2px 4px rgba(255,255,255,.35)}
+.glaze[aria-pressed="true"]{border-color:var(--ink);box-shadow:0 0 0 1px var(--ink)}
+.actions{display:flex;flex-wrap:wrap;gap:10px}
+.btn{border:1px solid var(--ink);background:transparent;color:var(--ink);border-radius:999px;padding:12px 20px;font:600 15px var(--f-text);cursor:pointer;transition:background .2s,color .2s}
+.btn:hover{background:var(--ink);color:var(--slip)}
+.btn.fire{background:var(--oxblood);border-color:var(--oxblood);color:var(--slip)}
+.btn.fire:hover{background:var(--ink);border-color:var(--ink)}
+.btn:disabled{opacity:.45;cursor:default}
+.status{font-size:15px;color:var(--ash);min-height:1.6em}
+.status b{color:var(--ink);font-weight:600}
+
+.wheel{position:relative;aspect-ratio:1/1;max-height:78vh;width:100%;max-width:100%;border-radius:50% 50% 8px 8px / 40% 40% 8px 8px;background:radial-gradient(ellipse at 50% 38%,var(--slip),var(--celadon) 70%);touch-action:none;overflow:hidden}
+.wheel canvas{width:100%;height:100%;display:block;cursor:grab}
+.wheel canvas:active{cursor:grabbing}
+.wheel .hint{position:absolute;left:0;right:0;bottom:16px;text-align:center;font-size:14px;color:var(--ash);pointer-events:none;transition:opacity .6s}
+.wheel.touched .hint{opacity:0}
+.temp{position:absolute;top:16px;right:18px;font-variant-numeric:tabular-nums;font-size:14px;color:var(--ash)}
+
+/* process */
+.process{padding-block:90px;border-top:1px solid var(--rule)}
+.process h2,.glaze-lib h2,.shop h2{font-size:clamp(34px,4.6vw,60px);line-height:1.02;max-width:18ch}
+.steps{list-style:none;margin:44px 0 0;padding:0;display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:20px}
+@media (max-width:1000px){.steps{grid-template-columns:repeat(3,minmax(0,1fr))}}
+@media (max-width:600px){.steps{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.steps li{border-top:1px solid var(--ink);padding-top:12px}
+.steps .n{font-family:var(--f-display);font-size:34px;line-height:1;color:var(--oxblood)}
+.steps h3{font-size:22px;margin:10px 0 6px}
+.steps p{margin:0;color:var(--ash);font-size:15px}
+
+/* glaze library */
+.glaze-lib{padding-block:90px;background:var(--slip)}
+.lib{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:28px;margin-top:40px}
+@media (max-width:860px){.lib{grid-template-columns:minmax(0,1fr)}}
+.tile{display:grid;grid-template-columns:96px minmax(0,1fr);gap:18px;align-items:start}
+.tile .chip{aspect-ratio:1;border-radius:8px 8px 40% 40%;background:var(--c);box-shadow:inset -10px -12px 20px rgba(0,0,0,.25),inset 6px 6px 14px rgba(255,255,255,.25)}
+.tile h3{font-size:26px}
+.tile p{margin:6px 0 10px;color:var(--ash);font-size:15px}
+.tile dl{display:grid;grid-template-columns:auto 1fr;gap:2px 14px;margin:0;font-size:14px;font-variant-numeric:tabular-nums}
+.tile dt{color:var(--ash)}
+.tile dd{margin:0}
+
+/* shop */
+.shop{padding-block:90px}
+.pieces{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:20px;margin-top:40px}
+@media (max-width:1000px){.pieces{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.piece .ph{aspect-ratio:4/5;border-radius:4px;background:var(--slip);display:grid;place-items:center;overflow:hidden}
+.piece svg{width:64%;height:auto;transition:transform .6s cubic-bezier(.2,.8,.2,1)}
+.piece:hover svg{transform:translateY(-6px) rotate(-3deg)}
+.piece .row{display:flex;justify-content:space-between;gap:10px;margin-top:12px}
+.piece h3{font-size:20px}
+.piece .price{font-variant-numeric:tabular-nums}
+.piece p{margin:2px 0 0;color:var(--ash);font-size:14px}
+
+footer .wrap{display:flex;flex-wrap:wrap;justify-content:space-between;gap:12px;padding-block:26px;border-top:1px solid var(--rule);font-size:14px;color:var(--ash)}
+
+@media (prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+<header><div class="wrap"><a class="logo" href="#">Hollis Clay Works</a><nav><a href="#process">How it's made</a><a href="#glazes-info">Glazes</a><a href="#shop">Shop</a></nav></div></header>
+
+<main>
+  <section class="hero">
+    <div class="wrap">
+      <div>
+        <h1>Throw a pot before you buy one.</h1>
+        <p class="lede">Every piece we sell starts as 1.8 kg of stoneware on this wheel. Drag the wall of the clay to shape it, choose a glaze, then fire it at 1,305 °C.</p>
+        <div class="bench">
+          <div>
+            <div class="bench-label">Glaze</div>
+            <div class="glazes" id="glazes">
+              <button class="glaze" type="button" aria-pressed="true" data-g="0" style="--c:#7a1e27"><i></i>Oxblood</button>
+              <button class="glaze" type="button" aria-pressed="false" data-g="1" style="--c:#9bb7a4"><i></i>Celadon</button>
+              <button class="glaze" type="button" aria-pressed="false" data-g="2" style="--c:#3a2418"><i></i>Tenmoku</button>
+              <button class="glaze" type="button" aria-pressed="false" data-g="3" style="--c:#e9e6dc"><i></i>Shino</button>
+            </div>
+          </div>
+          <div class="actions">
+            <button class="btn fire" id="fire" type="button">Fire it in the kiln</button>
+            <button class="btn" id="reset" type="button">Start a new pot</button>
+          </div>
+          <div class="status" id="status" role="status">Raw clay. <b>Drag the wall</b> left or right to shape it.</div>
+        </div>
+      </div>
+      <div class="wheel" id="wheel">
+        <canvas id="gl" aria-label="Potter's wheel. Drag on the pot to shape it."></canvas>
+        <div class="temp" id="temp">21 °C</div>
+        <div class="hint">Drag the clay wall in or out</div>
+      </div>
+    </div>
+  </section>
+
+  <section class="process" id="process">
+    <div class="wrap">
+      <h2>Six steps, eleven days, one pair of hands.</h2>
+      <ol class="steps">
+        <li><div class="n">1</div><h3>Wedge</h3><p>Knead the clay 120 times to push out air.</p></li>
+        <li><div class="n">2</div><h3>Throw</h3><p>Center, open and pull the walls on the wheel.</p></li>
+        <li><div class="n">3</div><h3>Trim</h3><p>Leather-hard after a day. Carve the foot ring.</p></li>
+        <li><div class="n">4</div><h3>Bisque</h3><p>First firing to 1,000 °C makes it porous and safe.</p></li>
+        <li><div class="n">5</div><h3>Glaze</h3><p>Dipped by hand for three seconds. No two match.</p></li>
+        <li><div class="n">6</div><h3>Fire</h3><p>Cone 10 reduction, 14 hours up and two days to cool.</p></li>
+      </ol>
+    </div>
+  </section>
+
+  <section class="glaze-lib" id="glazes-info">
+    <div class="wrap">
+      <h2>Four glazes, mixed in the studio.</h2>
+      <div class="lib">
+        <div class="tile"><div class="chip" style="--c:#7a1e27"></div><div><h3>Oxblood</h3><p>Copper red that only appears when the kiln is starved of oxygen.</p><dl><dt>Cone</dt><dd>10</dd><dt>Finish</dt><dd>Gloss</dd></dl></div></div>
+        <div class="tile"><div class="chip" style="--c:#9bb7a4"></div><div><h3>Celadon</h3><p>A thin iron glaze that pools green in every groove of the throwing lines.</p><dl><dt>Cone</dt><dd>10</dd><dt>Finish</dt><dd>Satin gloss</dd></dl></div></div>
+        <div class="tile"><div class="chip" style="--c:#3a2418"></div><div><h3>Tenmoku</h3><p>Near-black iron that breaks to rust brown on the rims and edges.</p><dl><dt>Cone</dt><dd>10</dd><dt>Finish</dt><dd>Gloss</dd></dl></div></div>
+        <div class="tile"><div class="chip" style="--c:#e3ddcf"></div><div><h3>Shino</h3><p>A thick feldspar glaze that turns milky white with orange flashes where it runs thin.</p><dl><dt>Cone</dt><dd>10</dd><dt>Finish</dt><dd>Satin</dd></dl></div></div>
+      </div>
+    </div>
+  </section>
+
+  <section class="shop" id="shop">
+    <div class="wrap">
+      <h2>This week's kiln.</h2>
+      <div class="pieces">
+        <div class="piece"><div class="ph"><svg viewBox="0 0 100 120"><path d="M30 10h40c0 18-14 22-14 40s30 30 30 52c0 8-8 12-36 12S14 110 14 102c0-22 30-34 30-52S30 28 30 10z" fill="#7a1e27"/></svg></div><div class="row"><h3>Tall bottle</h3><span class="price">£96</span></div><p>Oxblood, 26 cm</p></div>
+        <div class="piece"><div class="ph"><svg viewBox="0 0 100 120"><path d="M12 40h76c0 40-14 64-38 64S12 80 12 40z" fill="#9bb7a4"/><ellipse cx="50" cy="40" rx="38" ry="6" fill="#7f9a88"/></svg></div><div class="row"><h3>Rice bowl</h3><span class="price">£38</span></div><p>Celadon, 14 cm</p></div>
+        <div class="piece"><div class="ph"><svg viewBox="0 0 100 120"><path d="M26 30h48v66c0 8-10 12-24 12s-24-4-24-12z" fill="#3a2418"/><path d="M74 46c16 0 16 32 0 32" stroke="#3a2418" stroke-width="7" fill="none"/></svg></div><div class="row"><h3>Mug</h3><span class="price">£32</span></div><p>Tenmoku, 350 ml</p></div>
+        <div class="piece"><div class="ph"><svg viewBox="0 0 100 120"><path d="M40 14h20v18c18 8 28 26 28 44 0 22-16 34-38 34S12 98 12 76c0-18 10-36 28-44z" fill="#d9d4c6"/></svg></div><div class="row"><h3>Moon jar</h3><span class="price">£140</span></div><p>Shino, 22 cm</p></div>
+      </div>
+    </div>
+  </section>
+</main>
+
+<footer><div class="wrap"><span>Hollis Clay Works is a fictional studio, built as an interactive homepage concept.</span><span>Three.js lathe geometry, live shaping</span></div></footer>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script>
+(() => {
+const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
+const lerp=(a,b,t)=>a+(b-a)*t, clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
+const wheelEl=document.getElementById('wheel'), canvas=document.getElementById('gl');
+const statusEl=document.getElementById('status'), tempEl=document.getElementById('temp');
+const fireBtn=document.getElementById('fire');
+if(!window.THREE){statusEl.textContent='The 3D wheel needs WebGL and an internet connection to load.';return;}
+
+const GLAZES=[
+  {name:'Oxblood', color:'#7a1e27', rough:.18, coat:1},
+  {name:'Celadon', color:'#9bb7a4', rough:.28, coat:.8},
+  {name:'Tenmoku', color:'#2e1d14', rough:.12, coat:1},
+  {name:'Shino',   color:'#e3ddcf', rough:.55, coat:.3},
+];
+let glaze=0, fired=false, firing=0;
+
+/* scene */
+const renderer=new THREE.WebGLRenderer({canvas,antialias:true,alpha:true});
+renderer.setPixelRatio(Math.min(devicePixelRatio,2));
+renderer.outputEncoding=THREE.sRGBEncoding;
+renderer.toneMapping=THREE.ACESFilmicToneMapping;
+renderer.shadowMap.enabled=true; renderer.shadowMap.type=THREE.PCFSoftShadowMap;
+const scene=new THREE.Scene();
+const camera=new THREE.PerspectiveCamera(32,1,.1,100);
+camera.position.set(0,3.4,8.2); camera.lookAt(0,1.35,0);
+scene.add(new THREE.HemisphereLight(0xf4f6f0,0x6c7468,.75));
+const key=new THREE.DirectionalLight(0xfff4e6,1.5); key.position.set(-3.5,6,4); key.castShadow=true;
+key.shadow.mapSize.set(1024,1024); key.shadow.camera.near=1; key.shadow.camera.far=20; key.shadow.radius=6;
+scene.add(key);
+const rim=new THREE.DirectionalLight(0xcfe0d4,.6); rim.position.set(4,3,-3); scene.add(rim);
+
+/* wheel head with throwing marks */
+const tc=document.createElement('canvas'); tc.width=tc.height=512; const tx=tc.getContext('2d');
+tx.fillStyle='#8d948a'; tx.fillRect(0,0,512,512);
+for(let r=20;r<256;r+=14){tx.strokeStyle=`rgba(40,46,40,${.12+Math.random()*.1})`;tx.lineWidth=2;tx.beginPath();tx.arc(256,256,r,0,6.283);tx.stroke();}
+for(let i=0;i<10;i++){tx.strokeStyle='rgba(241,241,236,.35)';tx.lineWidth=3;tx.beginPath();const a=i/10*6.283;tx.moveTo(256,256);tx.lineTo(256+Math.cos(a)*250,256+Math.sin(a)*250);tx.stroke();}
+const wtex=new THREE.CanvasTexture(tc); wtex.encoding=THREE.sRGBEncoding;
+const head=new THREE.Mesh(new THREE.CylinderGeometry(2.1,2.1,.16,96),[new THREE.MeshStandardMaterial({color:0x6c7468,roughness:.6,metalness:.3}),new THREE.MeshStandardMaterial({map:wtex,roughness:.85}),new THREE.MeshStandardMaterial({color:0x6c7468})]);
+head.position.y=-.08; head.receiveShadow=true; scene.add(head);
+const base=new THREE.Mesh(new THREE.CylinderGeometry(1.2,1.6,1.4,64),new THREE.MeshStandardMaterial({color:0x3a423a,roughness:.7}));
+base.position.y=-.86; scene.add(base);
+
+/* clay */
+const K=48, H=2.9, RMIN=.22, RMAX=1.7;
+const startProfile=i=>{const t=i/(K-1); return .78+.22*Math.sin(t*Math.PI*.9)-.08*t;};
+const prof=new Float32Array(K), target=new Float32Array(K);
+function resetClay(){for(let i=0;i<K;i++){prof[i]=.95;target[i]=startProfile(i);}}
+resetClay();
+const clayMat=new THREE.MeshPhysicalMaterial({color:0x9e7b5c,roughness:.92,metalness:0,clearcoat:0,side:THREE.DoubleSide,emissive:0x000000});
+let pot=null;
+function buildPot(){
+  const pts=[];
+  pts.push(new THREE.Vector2(0.001,0));
+  pts.push(new THREE.Vector2(prof[0]*.86,0));
+  for(let i=0;i<K;i++){const y=i/(K-1)*H; const ridge=fired?0:Math.sin(y*38)*.006; pts.push(new THREE.Vector2(prof[i]+ridge,y));}
+  // rim and inner wall
+  const top=prof[K-1];
+  pts.push(new THREE.Vector2(top-.05,H+.03));
+  pts.push(new THREE.Vector2(top-.11,H-.02));
+  for(let i=K-1;i>=2;i--){const y=i/(K-1)*H; pts.push(new THREE.Vector2(Math.max(.04,prof[i]-.11),y));}
+  pts.push(new THREE.Vector2(0.001,.14));
+  const g=new THREE.LatheGeometry(pts,96);
+  if(pot){pot.geometry.dispose();pot.geometry=g;}
+  else{pot=new THREE.Mesh(g,clayMat);pot.castShadow=true;pot.receiveShadow=true;scene.add(pot);}
+}
+buildPot();
+
+function resize(){const w=wheelEl.clientWidth,h=wheelEl.clientHeight;renderer.setSize(w,h,false);camera.aspect=w/h;camera.updateProjectionMatrix();}
+new ResizeObserver(resize).observe(wheelEl); resize();
+
+/* shaping */
+const ray=new THREE.Raycaster(), plane=new THREE.Plane(new THREE.Vector3(0,0,1),0), hit=new THREE.Vector3(), ndc=new THREE.Vector2();
+let drag=false, touched=false;
+function worldAt(e){const r=canvas.getBoundingClientRect();ndc.set((e.clientX-r.left)/r.width*2-1,-((e.clientY-r.top)/r.height)*2+1);
+  ray.setFromCamera(ndc,camera);return ray.ray.intersectPlane(plane,hit);}
+function shape(e){
+  if(fired||firing) return;
+  const p=worldAt(e); if(!p) return;
+  const fi=clamp(p.y/H*(K-1),0,K-1), want=clamp(Math.abs(p.x),RMIN,RMAX);
+  for(let i=0;i<K;i++){const w=Math.exp(-Math.pow((i-fi)/3.2,2)); target[i]=lerp(target[i],want,w*.55);}
+  if(!touched){touched=true;wheelEl.classList.add('touched');statusEl.innerHTML='Looking good. Pick a glaze, then <b>fire it</b>.';}
+}
+canvas.addEventListener('pointerdown',e=>{drag=true;canvas.setPointerCapture(e.pointerId);shape(e);});
+canvas.addEventListener('pointermove',e=>{if(drag)shape(e);});
+const end=()=>{drag=false;}; canvas.addEventListener('pointerup',end); canvas.addEventListener('pointercancel',end);
+
+/* glaze + fire */
+document.querySelectorAll('#glazes .glaze').forEach(b=>b.addEventListener('click',()=>{
+  document.querySelectorAll('#glazes .glaze').forEach(x=>x.setAttribute('aria-pressed','false'));
+  b.setAttribute('aria-pressed','true'); glaze=+b.dataset.g;
+  if(fired){fire();} else statusEl.innerHTML=`${GLAZES[glaze].name} chosen. <b>Fire it</b> to see the glaze melt.`;
+}));
+function fire(){ if(firing) return; firing=performance.now(); fireBtn.disabled=true; statusEl.innerHTML='Firing. Cone 10 reduction, sped up from 14 hours to 3 seconds.'; }
+fireBtn.addEventListener('click',fire);
+document.getElementById('reset').addEventListener('click',()=>{
+  fired=false; firing=0; fireBtn.disabled=false; resetClay();
+  clayMat.color.set(0x9e7b5c); clayMat.roughness=.92; clayMat.clearcoat=0; clayMat.emissive.set(0);
+  clayMat.needsUpdate=true; tempEl.textContent='21 °C';
+  statusEl.innerHTML='Fresh clay on the wheel. <b>Drag the wall</b> to shape it.';
+});
+
+/* loop */
+let spin=0; const clayC=new THREE.Color(0x9e7b5c), bisque=new THREE.Color(0xd7cbb8), heat=new THREE.Color(0xff6a1a);
+function frame(now){
+  requestAnimationFrame(frame);
+  let changed=false;
+  for(let i=0;i<K;i++){const d=target[i]-prof[i]; if(Math.abs(d)>.0005){prof[i]+=d*.25;changed=true;}}
+  for(let i=1;i<K-1;i++){const s=(prof[i-1]+prof[i+1])*.5; target[i]=lerp(target[i],s,.02);}
+  if(changed) buildPot();
+  spin+=reduce?.004:(firing?.01:.045);
+  head.rotation.y=spin; pot.rotation.y=spin;
+
+  if(firing){
+    const k=clamp((now-firing)/3000,0,1);
+    const glow=Math.sin(k*Math.PI);
+    const g=GLAZES[glaze];
+    tempEl.textContent=`${Math.round(21+glow*1284).toLocaleString('en-GB')} °C`;
+    const base=fired?new THREE.Color(g.color):clayC.clone().lerp(bisque,Math.min(1,k*2));
+    if(k>.5){base.copy(bisque).lerp(new THREE.Color(g.color),(k-.5)*2);clayMat.roughness=lerp(.9,g.rough,(k-.5)*2);clayMat.clearcoat=lerp(0,g.coat,(k-.5)*2);}
+    clayMat.color.copy(base); clayMat.emissive.copy(heat).multiplyScalar(glow*.9);
+    if(k>=1){firing=0;fired=true;fireBtn.disabled=false;clayMat.emissive.set(0);tempEl.textContent='21 °C';buildPot();
+      statusEl.innerHTML=`Fired in <b>${g.name}</b>. Choose another glaze to refire, or start a new pot.`;}
+  }
+  renderer.render(scene,camera);
+}
+requestAnimationFrame(frame);
+})();
+</script>
+
+</html>

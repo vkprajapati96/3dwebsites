@@ -1,0 +1,404 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<style>body{margin:0}img{max-width:100%}[hidden]{display:none!important}</style>
+<title>Delta Bloom 2027</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Big+Shoulders+Display:wght@700;900&family=Familjen+Grotesk:wght@400;500;700&display=swap">
+<style>
+/* Layout: a festival poster that moves. Tangerine ground, ~12k WebGL particles fixed behind everything that morph
+   per section (name -> dome -> water -> orbit -> ticket ring), repel from the cursor, and kick on a synthesized beat.
+   Content is left-aligned in poster columns; the particle shape takes the opposite side on desktop. */
+:root{
+  --tang:#ff5a1f;    /* ground: river-delta sunset */
+  --tang-2:#ff6e38;
+  --ink:#1b1140;     /* deep indigo: particles and type */
+  --cream:#fff1dc;
+  --lilac:#b9a6ff;
+  --soft:rgba(27,17,64,.68);
+  --f-poster:"Big Shoulders Display","Impact","Arial Narrow",sans-serif;
+  --f-text:"Familjen Grotesk",system-ui,-apple-system,"Segoe UI",sans-serif;
+  --gut-l:max(16px,env(safe-area-inset-left,0px));
+  --gut-r:max(16px,env(safe-area-inset-right,0px));
+  color-scheme:light;
+}
+*{box-sizing:border-box}
+html{background:var(--tang)}
+body{background:var(--tang);color:var(--ink);font-family:var(--f-text);font-size:17px;line-height:1.55;overflow-x:hidden}
+body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset-top,0px);z-index:60;background:var(--tang)}
+#gl{position:fixed;inset:0;width:100%;height:100%;z-index:0;display:block}
+main,nav,footer{position:relative;z-index:2}
+.wrap{max-width:1320px;margin:0 auto;padding-left:var(--gut-l);padding-right:var(--gut-r)}
+:focus-visible{outline:3px solid var(--ink);outline-offset:4px}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+
+/* nav */
+nav{position:fixed;top:env(safe-area-inset-top,0px);left:0;right:0;z-index:50}
+nav .wrap{display:flex;align-items:center;justify-content:space-between;gap:14px;padding-block:16px}
+.logo{font-family:var(--f-poster);font-weight:900;font-size:26px;line-height:1;text-transform:uppercase;color:var(--ink);text-decoration:none;letter-spacing:.01em}
+.links{display:flex;gap:26px}
+.links a{color:var(--ink);text-decoration:none;font-weight:500}
+.links a:hover{text-decoration:underline;text-underline-offset:4px}
+@media (max-width:760px){.links{display:none}}
+.beat{display:inline-flex;align-items:center;gap:10px;padding:11px 18px 11px 14px;border-radius:999px;border:0;background:var(--ink);color:var(--cream);font:700 15px var(--f-text);cursor:pointer}
+.beat .eq{display:inline-flex;gap:2px;align-items:flex-end;height:14px}
+.beat .eq i{width:3px;height:30%;background:var(--tang);border-radius:1px}
+.beat[aria-pressed="true"] .eq i{animation:eq .48s ease-in-out infinite alternate}
+.beat[aria-pressed="true"] .eq i:nth-child(2){animation-delay:-.16s}
+.beat[aria-pressed="true"] .eq i:nth-child(3){animation-delay:-.32s}
+@keyframes eq{from{height:20%}to{height:100%}}
+
+/* hero */
+.hero{min-height:min(100svh,960px);display:flex;flex-direction:column;justify-content:flex-end;padding-block:110px 40px}
+.hero h1{font-family:var(--f-poster);font-weight:900;text-transform:uppercase;font-size:clamp(80px,20vw,300px);line-height:.82;margin:0;letter-spacing:-.01em}
+.gl-on .hero h1{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
+.hero-foot{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:20px;border-top:2px solid var(--ink);padding-top:14px}
+.hero-foot div{font-weight:500}
+.hero-foot b{display:block;font-family:var(--f-poster);font-weight:900;font-size:clamp(28px,3.6vw,46px);line-height:1;text-transform:uppercase}
+.hero-foot .tip{color:var(--soft);font-weight:400}
+@media (max-width:700px){.hero-foot{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}.hero-foot .tip{grid-column:1/-1}}
+
+/* marquee */
+.marquee{overflow:hidden;background:var(--ink);color:var(--cream);padding-block:14px;transform:skewY(-2deg);margin-block:40px 0}
+.marquee .row{display:flex;width:max-content;gap:0;font-family:var(--f-poster);font-weight:900;font-size:clamp(34px,5vw,64px);line-height:1;text-transform:uppercase;will-change:transform}
+.marquee span{padding-right:.6em}
+.marquee span:nth-child(odd){color:var(--tang)}
+
+/* lineup */
+.lineup{padding-block:130px 80px}
+.sec-h{font-family:var(--f-poster);font-weight:900;text-transform:uppercase;font-size:clamp(56px,10vw,150px);line-height:.85;margin:0 0 10px}
+.sec-sub{max-width:52ch;margin:0 0 40px;color:var(--soft)}
+.acts{list-style:none;margin:0;padding:0;border-top:2px solid var(--ink);will-change:transform}
+.act{display:grid;grid-template-columns:minmax(0,1fr) auto auto;align-items:baseline;gap:8px 28px;padding:10px 12px;border-bottom:2px solid var(--ink);transition:background .2s,color .2s}
+.act .n{font-family:var(--f-poster);font-weight:900;text-transform:uppercase;font-size:clamp(34px,6.4vw,92px);line-height:.95;transition:transform .35s cubic-bezier(.2,.8,.2,1)}
+.act .d,.act .s{font-weight:500;font-variant-numeric:tabular-nums;white-space:nowrap}
+.act:hover{background:var(--ink);color:var(--cream)}
+.act:hover .n{transform:translateX(18px)}
+.act:hover .s{color:var(--tang)}
+@media (max-width:640px){.act{grid-template-columns:minmax(0,1fr) auto}.act .n{grid-column:1/-1}}
+
+/* stages */
+.stage{min-height:120vh;display:flex;align-items:center}
+.stage .wrap{width:100%}
+.panel{position:sticky;top:24vh;max-width:480px}
+@media (max-width:760px){.panel{background:rgba(255,90,31,.86);padding:20px;border-radius:4px}}
+.panel .count{font-family:var(--f-poster);font-weight:700;font-size:22px;text-transform:uppercase}
+.panel h2{font-family:var(--f-poster);font-weight:900;text-transform:uppercase;font-size:clamp(60px,9vw,130px);line-height:.84;margin:6px 0 16px}
+.panel p{margin:0 0 18px;max-width:42ch}
+.facts{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;border-top:2px solid var(--ink);padding-top:12px;margin:0}
+.facts dt{font-size:14px;color:var(--soft)}
+.facts dd{margin:0;font-family:var(--f-poster);font-weight:900;font-size:30px;line-height:1.05;font-variant-numeric:tabular-nums}
+
+/* tickets */
+.tickets{padding-block:120px 120px}
+.tiers{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px;margin-top:20px;max-width:1000px}
+@media (max-width:860px){.tiers{grid-template-columns:minmax(0,1fr)}}
+.tier{background:var(--cream);border-radius:4px;padding:24px;display:flex;flex-direction:column;gap:14px;position:relative;transition:transform .35s cubic-bezier(.2,.8,.2,1)}
+.tier:hover{transform:translateY(-6px) rotate(-1deg)}
+.tier.pop{background:var(--ink);color:var(--cream)}
+.tier h3{margin:0;font-family:var(--f-poster);font-weight:900;font-size:34px;line-height:1;text-transform:uppercase}
+.tier .price{font-family:var(--f-poster);font-weight:900;font-size:76px;line-height:.9;font-variant-numeric:tabular-nums}
+.tier .price small{font-size:.32em;font-family:var(--f-text);font-weight:500}
+.tier ul{margin:0;padding-left:18px;flex:1}
+.tier .stub{position:absolute;top:18px;right:18px;background:var(--tang);color:var(--ink);font-weight:700;font-size:13px;padding:3px 9px;border-radius:999px}
+.tier button{border:0;border-radius:999px;padding:13px 18px;background:var(--tang);color:var(--ink);font:700 16px var(--f-text);cursor:pointer;transition:background .2s,color .2s}
+.tier button:hover{background:var(--ink);color:var(--cream)}
+.tier.pop button:hover{background:var(--cream);color:var(--ink)}
+
+footer .wrap{display:flex;flex-wrap:wrap;justify-content:space-between;gap:10px;padding-block:24px;border-top:2px solid var(--ink);font-size:15px}
+
+.toast{position:fixed;left:50%;bottom:calc(22px + env(safe-area-inset-bottom,0px));transform:translate(-50%,170%);z-index:80;background:var(--ink);color:var(--cream);padding:13px 20px;border-radius:999px;font-weight:700;transition:transform .5s cubic-bezier(.2,.8,.2,1);max-width:calc(100% - 32px)}
+.toast.show{transform:translate(-50%,0)}
+
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}.marquee .row,.acts{transform:none!important}}
+</style>
+
+<canvas id="gl" aria-hidden="true"></canvas>
+
+<nav>
+  <div class="wrap">
+    <a class="logo" href="#top">Delta Bloom</a>
+    <div class="links"><a href="#lineup">Lineup</a><a href="#stages">Stages</a><a href="#tickets">Tickets</a></div>
+    <button class="beat" id="beat" type="button" aria-pressed="false"><span class="eq" aria-hidden="true"><i></i><i></i><i></i></span><span id="beatLabel">Play the beat</span></button>
+  </div>
+</nav>
+
+<main id="top">
+  <section class="hero" data-shape="text">
+    <div class="wrap" style="width:100%">
+      <h1>Delta Bloom</h1>
+      <div class="hero-foot">
+        <div><b>10–12 July 2027</b>Three nights on the Halvar river delta</div>
+        <div><b>41 artists</b>Three stages, sunset to 6 am</div>
+        <div class="tip">Move through the particles to push them apart. Click anywhere to send a shockwave, or press Play the beat.</div>
+      </div>
+    </div>
+  </section>
+
+  <div class="marquee" aria-hidden="true"><div class="row" id="mq"></div></div>
+
+  <section class="lineup" id="lineup" data-shape="text">
+    <div class="wrap">
+      <h2 class="sec-h">Lineup</h2>
+      <p class="sec-sub">First wave of artists, in order of appearance. Set times go out in June.</p>
+      <ul class="acts" id="acts">
+        <li class="act"><span class="n">Lumen Drift</span><span class="d">Fri 10 Jul</span><span class="s">The Dome</span></li>
+        <li class="act"><span class="n">Kasa Noor</span><span class="d">Fri 10 Jul</span><span class="s">The Shallows</span></li>
+        <li class="act"><span class="n">Oxbow Sound System</span><span class="d">Fri 10 Jul</span><span class="s">Orbit</span></li>
+        <li class="act"><span class="n">The Saltmarsh Choir</span><span class="d">Sat 11 Jul</span><span class="s">The Shallows</span></li>
+        <li class="act"><span class="n">Vela Vox</span><span class="d">Sat 11 Jul</span><span class="s">The Dome</span></li>
+        <li class="act"><span class="n">Night Heron</span><span class="d">Sat 11 Jul</span><span class="s">Orbit</span></li>
+        <li class="act"><span class="n">Quiet Engine</span><span class="d">Sun 12 Jul</span><span class="s">The Dome</span></li>
+        <li class="act"><span class="n">Ondine &amp; the Reeds</span><span class="d">Sun 12 Jul</span><span class="s">The Shallows</span></li>
+      </ul>
+    </div>
+  </section>
+
+  <div id="stages">
+    <section class="stage" data-shape="dome">
+      <div class="wrap"><div class="panel">
+        <div class="count">Stage 1 of 3</div>
+        <h2>The Dome</h2>
+        <p>A geodesic shell on the high ground, wrapped in 64 speakers. Sound arrives from every direction at once.</p>
+        <dl class="facts"><div><dt>Capacity</dt><dd>4,000</dd></div><div><dt>Speakers</dt><dd>64</dd></div><div><dt>Opens</dt><dd>20:00</dd></div></dl>
+      </div></div>
+    </section>
+    <section class="stage" data-shape="wave">
+      <div class="wrap"><div class="panel">
+        <div class="count">Stage 2 of 3</div>
+        <h2>The Shallows</h2>
+        <p>A floating deck on ankle-deep water. Bring sandals. The surface carries the bass across the whole lagoon.</p>
+        <dl class="facts"><div><dt>Capacity</dt><dd>2,500</dd></div><div><dt>Water depth</dt><dd>18 cm</dd></div><div><dt>Opens</dt><dd>21:30</dd></div></dl>
+      </div></div>
+    </section>
+    <section class="stage" data-shape="orbit">
+      <div class="wrap"><div class="panel">
+        <div class="count">Stage 3 of 3</div>
+        <h2>Orbit</h2>
+        <p>An open field facing the sea, with the decks on a slow turntable. By sunrise, the DJ has gone all the way round once.</p>
+        <dl class="facts"><div><dt>Capacity</dt><dd>9,000</dd></div><div><dt>One turn</dt><dd>8 h</dd></div><div><dt>Closes</dt><dd>06:00</dd></div></dl>
+      </div></div>
+    </section>
+  </div>
+
+  <section class="tickets" id="tickets" data-shape="ring">
+    <div class="wrap">
+      <h2 class="sec-h">Tickets</h2>
+      <p class="sec-sub">Prices include the shuttle from Halvar station. Under-16s go free with an adult.</p>
+      <div class="tiers">
+        <div class="tier"><h3>Day pass</h3><div class="price">€89<small> one night</small></div><ul><li>Any one night</li><li>All three stages</li></ul><button type="button" data-t="Day pass">Choose day pass</button></div>
+        <div class="tier pop"><span class="stub">Most chosen</span><h3>Weekend</h3><div class="price">€189<small> 3 nights</small></div><ul><li>Friday to Sunday</li><li>All three stages</li><li>Free re-entry</li></ul><button type="button" data-t="Weekend">Choose weekend</button></div>
+        <div class="tier"><h3>Weekend + camp</h3><div class="price">€249<small> 3 nights</small></div><ul><li>Everything in Weekend</li><li>Pitch by the reeds</li><li>Hot showers</li></ul><button type="button" data-t="Weekend + camp">Choose weekend + camp</button></div>
+      </div>
+    </div>
+  </section>
+</main>
+
+<footer><div class="wrap"><span>Delta Bloom is a fictional festival, built as an interactive homepage concept.</span><span>WebGL particles, Web Audio, scroll-driven morphing</span></div></footer>
+<div class="toast" id="toast" role="status"></div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script>
+(() => {
+const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
+const lerp=(a,b,t)=>a+(b-a)*t, clamp=(v,a=0,b=1)=>Math.max(a,Math.min(b,v));
+
+/* ---------- marquee ---------- */
+const names=['Lumen Drift','Kasa Noor','Oxbow Sound System','The Saltmarsh Choir','Vela Vox','Night Heron','Quiet Engine','Ondine & the Reeds','Brackish','Teo Marrow'];
+const mq=document.getElementById('mq');
+mq.innerHTML=[...names,...names].map(n=>`<span>${n.replace('&','&amp;')}</span>`).join('');
+
+/* ---------- toast ---------- */
+const toast=document.getElementById('toast'); let tt;
+function say(msg){toast.textContent=msg;toast.classList.add('show');clearTimeout(tt);tt=setTimeout(()=>toast.classList.remove('show'),2600);}
+document.querySelectorAll('.tier button').forEach(b=>b.addEventListener('click',()=>{say(`${b.dataset.t} selected. Checkout isn't part of this concept.`);shock(0,0);}));
+
+/* ---------- audio: a 124 BPM kick + hat, synthesized ---------- */
+let ac=null, playing=false, nextT=0, step=0, sched=null; const kicks=[];
+const BPM=124, SPB=60/BPM;
+function kick(t){const o=ac.createOscillator(),g=ac.createGain();o.frequency.setValueAtTime(150,t);o.frequency.exponentialRampToValueAtTime(42,t+.13);
+  g.gain.setValueAtTime(.9,t);g.gain.exponentialRampToValueAtTime(.001,t+.42);o.connect(g).connect(ac.destination);o.start(t);o.stop(t+.45);kicks.push(t);}
+let noiseBuf=null;
+function hat(t,v){if(!noiseBuf){noiseBuf=ac.createBuffer(1,ac.sampleRate*.1,ac.sampleRate);const d=noiseBuf.getChannelData(0);for(let i=0;i<d.length;i++)d[i]=Math.random()*2-1;}
+  const s=ac.createBufferSource(),f=ac.createBiquadFilter(),g=ac.createGain();s.buffer=noiseBuf;f.type='highpass';f.frequency.value=7000;
+  g.gain.setValueAtTime(v,t);g.gain.exponentialRampToValueAtTime(.001,t+.06);s.connect(f).connect(g).connect(ac.destination);s.start(t);s.stop(t+.08);}
+function bass(t,f){const o=ac.createOscillator(),g=ac.createGain(),lp=ac.createBiquadFilter();o.type='sawtooth';o.frequency.value=f;lp.type='lowpass';lp.frequency.value=380;
+  g.gain.setValueAtTime(.0001,t);g.gain.linearRampToValueAtTime(.16,t+.01);g.gain.exponentialRampToValueAtTime(.001,t+SPB*.45);o.connect(lp).connect(g).connect(ac.destination);o.start(t);o.stop(t+SPB*.5);}
+const bassline=[55,55,65.4,49];
+function tick(){while(nextT<ac.currentTime+.12){const q=step%4;
+    if(q===0) kick(nextT); if(q===2) hat(nextT,.22); else hat(nextT,.05);
+    if(q===2) bass(nextT,bassline[Math.floor(step/16)%4]);
+    nextT+=SPB/4; step++;}}
+const beatBtn=document.getElementById('beat'), beatLabel=document.getElementById('beatLabel');
+beatBtn.addEventListener('click',e=>{e.stopPropagation();
+  try{ if(!ac) ac=new (window.AudioContext||window.webkitAudioContext)(); }catch(_){ say('Audio is not available in this browser.'); return; }
+  playing=!playing;
+  if(playing){ac.resume();nextT=ac.currentTime+.05;step=0;sched=setInterval(tick,25);beatLabel.textContent='Stop the beat';}
+  else{clearInterval(sched);beatLabel.textContent='Play the beat';}
+  beatBtn.setAttribute('aria-pressed',String(playing));
+});
+
+/* ---------- particles ---------- */
+const canvas=document.getElementById('gl');
+const N = innerWidth<760 ? 6500 : 12000;
+let renderer,scene,camera,pts,U,geo;
+const cur=new Float32Array(N*3), rnd=new Float32Array(N), spd=new Float32Array(N);
+const shapes={}; let shapeName='text', halfW=6, halfH=3.6;
+
+function sphere(){const a=new Float32Array(N*3),g=Math.PI*(3-Math.sqrt(5));
+  for(let i=0;i<N;i++){const y=1-(i/(N-1))*2,r=Math.sqrt(1-y*y),th=g*i,R=2.3+(Math.random()-.5)*.06;
+    a[i*3]=Math.cos(th)*r*R;a[i*3+1]=y*R;a[i*3+2]=Math.sin(th)*r*R;}return a;}
+function galaxy(){const a=new Float32Array(N*3);
+  for(let i=0;i<N;i++){const arm=i%3,t=Math.pow(Math.random(),.7),r=.2+t*3.4,ang=arm*2.094+r*1.25+(Math.random()-.5)*.5/(.4+t);
+    a[i*3]=Math.cos(ang)*r;a[i*3+1]=(Math.random()-.5)*.25*(1-t);a[i*3+2]=Math.sin(ang)*r;}return a;}
+function ring(){const a=new Float32Array(N*3);
+  for(let i=0;i<N;i++){const u=Math.random()*6.283,v=Math.random()*6.283,R=2.4,r=.5+Math.random()*.12;
+    a[i*3]=(R+r*Math.cos(v))*Math.cos(u);a[i*3+1]=(R+r*Math.cos(v))*Math.sin(u);a[i*3+2]=r*Math.sin(v);}return a;}
+const side=Math.ceil(Math.sqrt(N));
+function wave(t){const a=shapes.wave||(shapes.wave=new Float32Array(N*3));
+  for(let i=0;i<N;i++){const gx=(i%side)/side-.5,gz=Math.floor(i/side)/side-.5,x=gx*7.5,z=gz*7.5,d=Math.hypot(x,z);
+    a[i*3]=x;a[i*3+1]=Math.sin(d*2.2-t*2.4)*.32+Math.sin(x*1.3+t)*.12;a[i*3+2]=z;}return a;}
+function textShape(){
+  const c=document.createElement('canvas'),W=1200,H=620;c.width=W;c.height=H;const x=c.getContext('2d');
+  x.fillStyle='#000';x.textAlign='center';x.textBaseline='middle';
+  x.font='900 300px "Big Shoulders Display", Impact, sans-serif';
+  x.fillText('DELTA',W/2,H*.27);x.fillText('BLOOM',W/2,H*.75);
+  const d=x.getImageData(0,0,W,H).data,list=[];
+  for(let y=0;y<H;y+=3)for(let X=0;X<W;X+=3)if(d[(y*W+X)*4+3]>128)list.push(X,y);
+  const a=new Float32Array(N*3),count=list.length/2;
+  const narrow=innerWidth<760;
+  const w=Math.min(halfW*2*(narrow?.94:.8),13), s=w/W;
+  const yOff=narrow?.9:.55;
+  for(let i=0;i<N;i++){const k=Math.floor(Math.random()*count);
+    a[i*3]=(list[k*2]-W/2)*s+(Math.random()-.5)*.03;a[i*3+1]=-(list[k*2+1]-H/2)*s+yOff+(Math.random()-.5)*.03;a[i*3+2]=(Math.random()-.5)*.25;}
+  return a;}
+
+/* placement per shape: x offset (desktop), tilt, spin speed, scale */
+const place={text:[0,0,0,1],dome:[2.6,.25,.12,1],wave:[2.4,.55,0,1],orbit:[2.6,.9,.1,1],ring:[2.9,.2,.15,.9]};
+const P={x:0,tilt:0,spin:0,sc:1}; let spinA=0;
+
+try{
+  if(!window.THREE) throw 0;
+  renderer=new THREE.WebGLRenderer({canvas,antialias:false});
+  renderer.setPixelRatio(Math.min(devicePixelRatio,2));
+  renderer.setClearColor(0xff5a1f,1);
+  scene=new THREE.Scene();
+  camera=new THREE.PerspectiveCamera(40,1,.1,100);camera.position.set(0,0,10);
+  geo=new THREE.BufferGeometry();
+  const col=new Float32Array(N*3), ink=new THREE.Color('#1b1140'), cream=new THREE.Color('#fff1dc'), lil=new THREE.Color('#b9a6ff');
+  for(let i=0;i<N;i++){rnd[i]=Math.random();spd[i]=.035+Math.random()*.06;
+    const r=Math.random(),c=r<.72?ink:r<.95?cream:lil;col[i*3]=c.r;col[i*3+1]=c.g;col[i*3+2]=c.b;
+    cur[i*3]=(Math.random()-.5)*20;cur[i*3+1]=(Math.random()-.5)*12;cur[i*3+2]=(Math.random()-.5)*10;}
+  geo.setAttribute('position',new THREE.BufferAttribute(cur,3).setUsage(THREE.DynamicDrawUsage));
+  geo.setAttribute('aCol',new THREE.BufferAttribute(col,3));
+  geo.setAttribute('aRnd',new THREE.BufferAttribute(rnd,1));
+  U={uMouse:{value:new THREE.Vector2(99,99)},uPx:{value:renderer.getPixelRatio()},uBeat:{value:0},uTime:{value:0},
+     uShockPos:{value:new THREE.Vector2()},uShockR:{value:0},uShockA:{value:0},uSize:{value:N>8000?2.6:3.2}};
+  const mat=new THREE.ShaderMaterial({uniforms:U,transparent:true,depthWrite:false,
+    vertexShader:`
+      attribute vec3 aCol; attribute float aRnd;
+      uniform vec2 uMouse,uShockPos; uniform float uPx,uBeat,uTime,uShockR,uShockA,uSize;
+      varying vec3 vCol; varying float vA;
+      void main(){
+        vec4 w=modelMatrix*vec4(position,1.);
+        vec2 d=w.xy-uMouse; float dist=length(d);
+        w.xy+=normalize(d+1e-4)*smoothstep(1.6,0.,dist)*1.1;
+        vec2 s=w.xy-uShockPos; float sd=length(s);
+        w.xy+=normalize(s+1e-4)*exp(-pow(sd-uShockR,2.)*3.)*uShockA;
+        w.xyz+=normalize(w.xyz+1e-4)*uBeat*.22*aRnd;
+        w.y+=sin(uTime*1.3+aRnd*40.)*.02;
+        vec4 mv=viewMatrix*w;
+        gl_PointSize=uSize*uPx*(1.+uBeat*1.2*aRnd)*(10./-mv.z);
+        gl_Position=projectionMatrix*mv;
+        vCol=aCol; vA=.75+.25*aRnd;
+      }`,
+    fragmentShader:`
+      varying vec3 vCol; varying float vA;
+      void main(){ vec2 c=gl_PointCoord-.5; float r=length(c); if(r>.5) discard;
+        gl_FragColor=vec4(vCol, vA*smoothstep(.5,.3,r)); }`});
+  pts=new THREE.Points(geo,mat); scene.add(pts);
+  shapes.dome=sphere(); shapes.orbit=galaxy(); shapes.ring=ring(); wave(0);
+  document.documentElement.classList.add('gl-on');
+}catch(e){renderer=null;}
+
+function resize(){ if(!renderer) return; const w=innerWidth,h=innerHeight;
+  renderer.setSize(w,h,false);camera.aspect=w/h;camera.updateProjectionMatrix();
+  halfH=Math.tan(THREE.MathUtils.degToRad(20))*10; halfW=halfH*camera.aspect;
+  shapes.text=textShape(); }
+addEventListener('resize',resize);
+if(renderer){ resize(); (document.fonts?document.fonts.load('900 300px "Big Shoulders Display"'):Promise.resolve()).then(()=>{shapes.text=textShape();}).catch(()=>{}); }
+
+/* ---------- input ---------- */
+const mouse={x:99,y:99,tx:99,ty:99};
+addEventListener('pointermove',e=>{mouse.tx=(e.clientX/innerWidth*2-1)*halfW;mouse.ty=-(e.clientY/innerHeight*2-1)*halfH;});
+addEventListener('pointerleave',()=>{mouse.tx=99;mouse.ty=99;});
+document.addEventListener('pointerout',e=>{if(!e.relatedTarget){mouse.tx=99;mouse.ty=99;}});
+const sh={r:0,a:0};
+function shock(x,y){ if(!U) return; U.uShockPos.value.set(x,y); sh.r=0; sh.a=reduce?.4:1.4; }
+addEventListener('pointerdown',e=>{ if(e.target.closest('button,a')) return; shock((e.clientX/innerWidth*2-1)*halfW,-(e.clientY/innerHeight*2-1)*halfH); });
+
+/* ---------- scroll ---------- */
+const zones=[...document.querySelectorAll('[data-shape]')];
+const acts=document.getElementById('acts'), mqRow=document.getElementById('mq');
+let lastY=scrollY, vel=0, mqX=0;
+function onScroll(){
+  const mid=innerHeight*.5; let name='text';
+  zones.forEach(z=>{const r=z.getBoundingClientRect(); if(r.top<mid) name=z.dataset.shape;});
+  shapeName=name;
+}
+addEventListener('scroll',onScroll,{passive:true}); onScroll();
+
+/* ---------- loop ---------- */
+const t0=performance.now();
+function frame(){
+  requestAnimationFrame(frame);
+  const t=(performance.now()-t0)/1000;
+  // scroll velocity -> skew + marquee
+  const dy=scrollY-lastY; lastY=scrollY; vel=lerp(vel,dy,.12);
+  if(!reduce){
+    mqX-=1.2+Math.abs(vel)*.6; const half=mqRow.scrollWidth/2; if(half&&-mqX>half) mqX+=half;
+    mqRow.style.transform=`translateX(${mqX}px)`;
+    acts.style.transform=`skewY(${clamp(vel*.08,-6,6)}deg)`;
+  }
+  if(!renderer) return;
+
+  // beat envelope
+  let beat=0;
+  if(playing&&ac){const now=ac.currentTime;let last=-1;for(let i=kicks.length-1;i>=0;i--){if(kicks[i]<=now){last=kicks[i];break;}}
+    if(kicks.length>64) kicks.splice(0,kicks.length-64);
+    if(last>0) beat=Math.exp(-(now-last)*7);}
+  U.uBeat.value=reduce?beat*.3:beat;
+  U.uTime.value=t;
+  mouse.x=lerp(mouse.x,mouse.tx,.15); mouse.y=lerp(mouse.y,mouse.ty,.15);
+  U.uMouse.value.set(mouse.x,mouse.y);
+  sh.r+=.16; sh.a*=.95; U.uShockR.value=sh.r; U.uShockA.value=sh.a;
+
+  // placement
+  const pl=place[shapeName]||place.text, narrow=innerWidth<760;
+  P.x=lerp(P.x,narrow?0:pl[0],.05); P.tilt=lerp(P.tilt,pl[1],.05); P.spin=lerp(P.spin,pl[2],.05); P.sc=lerp(P.sc,(narrow&&shapeName!=='text')?pl[3]*.62:pl[3],.05);
+  spinA+=P.spin*.016*(1+beat*2);
+  if(shapeName==='text') spinA=lerp(spinA,Math.round(spinA/6.283)*6.283,.05);
+
+  const src = shapeName==='wave' ? wave(t) : (shapes[shapeName]||shapes.dome);
+  const cs=Math.cos(spinA), sn=Math.sin(spinA), ct=Math.cos(P.tilt), st=Math.sin(P.tilt);
+  const k=reduce?.5:1;
+  for(let i=0;i<N;i++){const j=i*3;
+    let x=src[j]*P.sc, y=src[j+1]*P.sc, z=src[j+2]*P.sc;
+    const x1=x*cs-z*sn, z1=x*sn+z*cs;           // spin around Y
+    const y2=y*ct-z1*st, z2=y*st+z1*ct;          // tilt toward camera
+    const e=spd[i]*k;
+    cur[j]+= (x1+P.x-cur[j])*e; cur[j+1]+=(y2-cur[j+1])*e; cur[j+2]+=(z2-cur[j+2])*e;}
+  geo.attributes.position.needsUpdate=true;
+  camera.position.x=lerp(camera.position.x,mouse.x<50?mouse.x*.04:0,.05);
+  camera.position.y=lerp(camera.position.y,mouse.y<50?mouse.y*.04:0,.05);
+  camera.lookAt(0,0,0);
+  renderer.render(scene,camera);
+}
+frame();
+})();
+</script>
+
+</html>

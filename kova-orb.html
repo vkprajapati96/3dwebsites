@@ -1,0 +1,401 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<style>body{margin:0}img{max-width:100%}[hidden]{display:none!important}</style>
+<title>Kova Orb One</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wdth,wght@12..96,75..100,300..800&display=swap">
+<style>
+/* Layout: light mineral ground, a fixed iridescent WebGL orb that the giant headline cuts through (difference blend);
+   left-aligned scroll story whose chapters retune the shader, spec row, pinned horizontal colorway track, reserve. */
+:root{
+  --ground:#dcdde6;   /* mineral lilac-grey, the room */
+  --ground-2:#cfd1dd;
+  --ink:#17182c;      /* deep ink, not black */
+  --mute:#5d6079;
+  --cobalt:#2b37f0;   /* the one signal color */
+  --rule:rgba(23,24,44,.14);
+  --f:"Bricolage Grotesque","Helvetica Neue",Arial,system-ui,sans-serif;
+  --gut-l:max(16px,env(safe-area-inset-left,0px));
+  --gut-r:max(16px,env(safe-area-inset-right,0px));
+  color-scheme:light;
+}
+*{box-sizing:border-box}
+html{background:var(--ground)}
+body{background:var(--ground);color:var(--ink);font-family:var(--f);font-size:17px;line-height:1.55;font-variation-settings:"opsz" 14;overflow-x:hidden}
+@media (hover:hover) and (pointer:fine){body,.btn,.way{cursor:none}}
+@media not ((hover:hover) and (pointer:fine)){.cursor{display:none}}
+body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset-top,0px);z-index:60;background:var(--ground)}
+#gl{position:fixed;inset:0;width:100%;height:100%;z-index:0;display:block}
+main,nav,footer{position:relative;z-index:2}
+.wrap{max-width:1280px;margin:0 auto;padding-left:var(--gut-l);padding-right:var(--gut-r)}
+:focus-visible{outline:2px solid var(--cobalt);outline-offset:4px}
+
+/* cursor: a small playhead that inverts what it passes over */
+.cursor{position:fixed;left:0;top:0;z-index:100;pointer-events:none;mix-blend-mode:difference}
+.cursor i{position:absolute;display:block;border-radius:50%;transform:translate(-50%,-50%)}
+.cursor .dot{width:8px;height:8px;background:#fff}
+.cursor .ring{width:44px;height:44px;border:1.5px solid #fff;transition:width .25s,height .25s}
+.cursor.hot .ring{width:84px;height:84px}
+
+/* nav */
+nav{position:fixed;top:env(safe-area-inset-top,0px);left:0;right:0;z-index:50}
+nav .wrap{display:flex;align-items:center;justify-content:space-between;gap:16px;padding-block:18px}
+.logo{font-weight:800;font-variation-settings:"opsz" 96,"wdth" 75;font-size:24px;letter-spacing:-.01em;color:var(--ink);text-decoration:none}
+.links{display:flex;gap:30px;font-size:15px}
+.links a{color:var(--mute);text-decoration:none}
+.links a:hover,.links a:focus-visible{color:var(--ink)}
+@media (max-width:760px){.links{display:none}}
+.btn{display:inline-flex;align-items:center;padding:13px 24px;border-radius:999px;border:1.5px solid var(--ink);background:transparent;color:var(--ink);font:600 15px var(--f);text-decoration:none;transition:background .3s,color .3s;will-change:transform}
+.btn:hover{background:var(--ink);color:var(--ground)}
+.btn.go{background:var(--cobalt);border-color:var(--cobalt);color:#fff}
+.btn.go:hover{background:var(--ink);border-color:var(--ink)}
+
+/* hero: the type is the event */
+.hero{padding-block:120px 56px;min-height:min(100svh,940px);display:flex;flex-direction:column;justify-content:flex-end}
+h1{margin:0;color:#fff;mix-blend-mode:difference;font-weight:800;font-variation-settings:"opsz" 96,"wdth" 75;
+   font-size:clamp(64px,15.5vw,236px);line-height:.8;letter-spacing:-.045em;text-wrap:balance}
+h1 .ln{display:block;overflow:hidden;padding-bottom:.04em}
+h1 .ln span{display:inline-block;animation:rise 1.2s cubic-bezier(.2,.8,.2,1) both}
+h1 .ln:nth-child(2) span{animation-delay:.14s;margin-left:.9em}
+@keyframes rise{from{transform:translateY(102%)}to{transform:none}}
+.hero-row{display:grid;grid-template-columns:minmax(0,34ch) auto;justify-content:space-between;align-items:end;gap:24px;margin-top:40px}
+.hero-row p{margin:0;color:var(--mute)}
+.hero-row p b{color:var(--ink);font-weight:600}
+@media (max-width:640px){.hero-row{grid-template-columns:minmax(0,1fr)}}
+
+/* chapters */
+.chapter{min-height:115vh;display:flex;align-items:center}
+.chapter .wrap{width:100%}
+.chapter:nth-child(2) .wrap{display:flex;justify-content:flex-end}
+.panel{position:sticky;top:28vh;max-width:430px;padding:28px 30px 30px;border-radius:3px;background:rgba(220,221,230,.62);backdrop-filter:blur(18px) saturate(1.3);-webkit-backdrop-filter:blur(18px) saturate(1.3)}
+.step{display:flex;align-items:baseline;gap:12px;font-size:15px;color:var(--mute)}
+.step b{font-weight:800;font-variation-settings:"opsz" 96,"wdth" 75;font-size:40px;color:var(--cobalt);line-height:1}
+.chapter.on .step b{animation:tick .5s ease-out}
+@keyframes tick{from{transform:translateY(30%);opacity:.3}to{transform:none;opacity:1}}
+h2{font-weight:700;font-variation-settings:"opsz" 72,"wdth" 85;font-size:clamp(30px,4.2vw,52px);line-height:1;letter-spacing:-.025em;margin:14px 0 14px;text-wrap:balance}
+.panel p{margin:0 0 18px;color:var(--mute);max-width:46ch}
+.facts{margin:0;padding:0;list-style:none;display:grid;gap:6px;border-top:1px solid var(--rule);padding-top:14px;font-size:15px}
+.facts li{display:flex;justify-content:space-between;gap:16px;font-variant-numeric:tabular-nums}
+.facts li span:first-child{color:var(--mute)}
+
+/* specs */
+.specs{padding-block:110px 120px;background:var(--ground)}
+.specs h2{max-width:16ch}
+.spec-row{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:32px 24px;margin-top:48px}
+@media (max-width:860px){.spec-row{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.spec{border-top:1.5px solid var(--ink);padding-top:16px}
+.spec .v{font-weight:800;font-variation-settings:"opsz" 96,"wdth" 75;font-size:clamp(56px,8vw,112px);line-height:.85;letter-spacing:-.04em;font-variant-numeric:tabular-nums}
+.spec .v small{font-size:.3em;font-weight:600;letter-spacing:0;margin-left:6px;color:var(--mute)}
+.spec .k{margin-top:12px;color:var(--mute);font-size:15px;max-width:20ch}
+
+/* colorways */
+.ways{height:300vh;position:relative}
+.ways-pin{position:sticky;top:0;height:100vh;height:100svh;overflow:hidden;display:flex;flex-direction:column;justify-content:center;gap:32px;background:var(--ground-2)}
+.ways-head{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:end;gap:12px}
+.ways-head h2{margin:0}
+.ways-head p{margin:0;color:var(--mute)}
+.track{display:flex;gap:20px;padding-left:var(--gut-l);will-change:transform}
+.way{flex:0 0 min(74vw,380px);aspect-ratio:4/5;max-width:100%;border:0;border-radius:3px;position:relative;overflow:hidden;background:var(--ground);color:var(--ink);font:inherit;text-align:left;padding:0;outline-offset:6px}
+.way .sw{position:absolute;inset:12% 12% 30%;border-radius:50%;background:radial-gradient(circle at 34% 28%,#fff 0,var(--a) 22%,var(--b) 70%,var(--ink) 100%);transition:transform .7s cubic-bezier(.2,.8,.2,1)}
+.way:hover .sw{transform:scale(1.05) rotate(-10deg)}
+.way .meta{position:absolute;left:22px;right:22px;bottom:20px;display:flex;justify-content:space-between;align-items:baseline;gap:12px}
+.way h3{margin:0;font-weight:700;font-variation-settings:"opsz" 48,"wdth" 85;font-size:24px;letter-spacing:-.01em}
+.way .meta span{color:var(--mute);font-size:14px}
+.way[aria-pressed="true"]{box-shadow:inset 0 0 0 2px var(--ink)}
+.way[aria-pressed="true"] .meta span{color:var(--ink)}
+.progress{height:2px;background:var(--rule);margin-left:var(--gut-l);margin-right:var(--gut-r)}
+.progress i{display:block;height:100%;background:var(--ink);transform-origin:left;transform:scaleX(0)}
+
+/* reserve */
+.cta{padding-block:150px 70px}
+.cta h2{font-weight:800;font-variation-settings:"opsz" 96,"wdth" 75;font-size:clamp(52px,10vw,148px);line-height:.85;letter-spacing:-.045em;max-width:9ch}
+.cta-row{display:flex;flex-wrap:wrap;align-items:center;gap:14px 24px;margin-top:36px}
+.cta-row small{color:var(--mute);font-size:15px}
+footer .wrap{display:flex;flex-wrap:wrap;justify-content:space-between;gap:12px;padding-block:26px;border-top:1px solid var(--rule);color:var(--mute);font-size:14px}
+
+.toast{position:fixed;left:50%;bottom:calc(24px + env(safe-area-inset-bottom,0px));transform:translate(-50%,160%);z-index:80;background:var(--ink);color:var(--ground);padding:13px 20px;border-radius:999px;font:600 15px var(--f);transition:transform .5s cubic-bezier(.2,.8,.2,1);max-width:calc(100% - 32px)}
+.toast.show{transform:translate(-50%,0)}
+
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+
+<div class="cursor" aria-hidden="true"><i class="ring"></i><i class="dot"></i></div>
+<canvas id="gl" aria-hidden="true"></canvas>
+
+<nav>
+  <div class="wrap">
+    <a class="logo" href="#top">kova</a>
+    <div class="links"><a href="#shape">How it works</a><a href="#specs">Specs</a><a href="#colorways">Finishes</a></div>
+    <a class="btn magnetic" href="#order">Reserve</a>
+  </div>
+</nav>
+
+<main id="top">
+  <section class="hero">
+    <div class="wrap" style="width:100%">
+      <h1 aria-label="Sound you can see."><span class="ln"><span>Sound you</span></span><span class="ln"><span>can see.</span></span></h1>
+      <div class="hero-row">
+        <p>Orb One is a 360° speaker for the middle of the room. <b>Move across it, click, then scroll.</b> The surface reacts the way its drivers push air.</p>
+        <a class="btn magnetic" href="#shape">See how it works</a>
+      </div>
+    </div>
+  </section>
+
+  <div class="chapters">
+    <section class="chapter" id="shape">
+      <div class="wrap"><div class="panel">
+        <div class="step"><b>1</b>of 3</div>
+        <h2>No front and no back.</h2>
+        <p>Six full-range drivers sit behind one seamless shell, so every seat at the table hears the same mix.</p>
+        <ul class="facts"><li><span>Drivers</span><span>6 × 38 mm</span></li><li><span>Diameter</span><span>168 mm</span></li><li><span>Weight</span><span>1.9 kg</span></li></ul>
+      </div></div>
+    </section>
+    <section class="chapter">
+      <div class="wrap"><div class="panel">
+        <div class="step"><b>2</b>of 3</div>
+        <h2>Bass you feel in the floor.</h2>
+        <p>A down-firing woofer and passive radiator reach 38 Hz. The rippling surface is a picture of that pressure. Move your cursor to disturb it.</p>
+        <ul class="facts"><li><span>Woofer</span><span>114 mm</span></li><li><span>Range</span><span>38 Hz – 22 kHz</span></li><li><span>Max level</span><span>96 dB SPL</span></li></ul>
+      </div></div>
+    </section>
+    <section class="chapter">
+      <div class="wrap"><div class="panel">
+        <div class="step"><b>3</b>of 3</div>
+        <h2>It hears the room first.</h2>
+        <p>Four microphones map your walls in eight seconds and tune the sound to them. When the music stops, the orb goes still.</p>
+        <ul class="facts"><li><span>Room tuning</span><span>8 s</span></li><li><span>Microphones</span><span>4</span></li><li><span>Battery</span><span>18 h</span></li></ul>
+      </div></div>
+    </section>
+  </div>
+
+  <section class="specs" id="specs">
+    <div class="wrap">
+      <h2>Measured in a 40 m² living room.</h2>
+      <div class="spec-row">
+        <div class="spec"><div class="v"><span class="count" data-to="38">38</span><small>Hz</small></div><div class="k">Lowest note it plays cleanly</div></div>
+        <div class="spec"><div class="v"><span class="count" data-to="96">96</span><small>dB</small></div><div class="k">Peak level at one metre</div></div>
+        <div class="spec"><div class="v"><span class="count" data-to="360">360</span><small>°</small></div><div class="k">Even sound all the way round</div></div>
+        <div class="spec"><div class="v"><span class="count" data-to="18">18</span><small>h</small></div><div class="k">Of music at a normal volume</div></div>
+      </div>
+    </div>
+  </section>
+
+  <section class="ways" id="colorways">
+    <div class="ways-pin">
+      <div class="wrap ways-head" style="width:100%">
+        <h2>Pick a finish.</h2>
+        <p>Choose one and the orb changes with it.</p>
+      </div>
+      <div class="track" id="track">
+        <button class="way" type="button" aria-pressed="true" data-name="Cobalt" data-a="#4a56ff" data-b="#141a7a" style="--a:#4a56ff;--b:#141a7a"><div class="sw"></div><div class="meta"><h3>Cobalt</h3><span>Anodised aluminium</span></div></button>
+        <button class="way" type="button" aria-pressed="false" data-name="Chrome" data-a="#c9ccd8" data-b="#4a4d60" style="--a:#c9ccd8;--b:#4a4d60"><div class="sw"></div><div class="meta"><h3>Chrome</h3><span>Polished steel</span></div></button>
+        <button class="way" type="button" aria-pressed="false" data-name="Lichen" data-a="#a9c98f" data-b="#2e4a2a" style="--a:#a9c98f;--b:#2e4a2a"><div class="sw"></div><div class="meta"><h3>Lichen</h3><span>Soft-touch</span></div></button>
+        <button class="way" type="button" aria-pressed="false" data-name="Orchid" data-a="#e7a6dc" data-b="#5b1f57" style="--a:#e7a6dc;--b:#5b1f57"><div class="sw"></div><div class="meta"><h3>Orchid</h3><span>Glazed ceramic</span></div></button>
+        <button class="way" type="button" aria-pressed="false" data-name="Ember" data-a="#ffb36b" data-b="#7a2a10" style="--a:#ffb36b;--b:#7a2a10"><div class="sw"></div><div class="meta"><h3>Ember</h3><span>Bead-blasted</span></div></button>
+      </div>
+      <div class="progress"><i id="prog"></i></div>
+    </div>
+  </section>
+
+  <section class="cta" id="order">
+    <div class="wrap">
+      <h2>Ships March 2027.</h2>
+      <div class="cta-row">
+        <button class="btn go magnetic" id="reserve" type="button">Reserve Orb One for $349</button>
+        <small>Fully refundable deposit of $49</small>
+      </div>
+    </div>
+  </section>
+</main>
+
+<footer><div class="wrap"><span>Kova Orb One, an interactive homepage concept</span><span>WebGL, GLSL and scroll-driven motion</span></div></footer>
+<div class="toast" id="toast" role="status"></div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script>
+(() => {
+const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+const lerp=(a,b,t)=>a+(b-a)*t, clamp=(v,a=0,b=1)=>Math.max(a,Math.min(b,v));
+const canvas=document.getElementById('gl');
+let renderer,scene,camera,orb,points,uniforms;
+const state={mx:0,my:0,tmx:0,tmy:0,speed:0,ch:0,
+  colA:null,colB:null,tA:null,tB:null,finish:'Cobalt'};
+
+const noise=`
+vec3 mod289(vec3 x){return x-floor(x*(1./289.))*289.;}
+vec4 mod289(vec4 x){return x-floor(x*(1./289.))*289.;}
+vec4 permute(vec4 x){return mod289(((x*34.)+1.)*x);}
+vec4 taylorInvSqrt(vec4 r){return 1.79284291400159-.85373472095314*r;}
+float snoise(vec3 v){
+ const vec2 C=vec2(1./6.,1./3.);const vec4 D=vec4(0.,.5,1.,2.);
+ vec3 i=floor(v+dot(v,C.yyy));vec3 x0=v-i+dot(i,C.xxx);
+ vec3 g=step(x0.yzx,x0.xyz);vec3 l=1.-g;vec3 i1=min(g.xyz,l.zxy);vec3 i2=max(g.xyz,l.zxy);
+ vec3 x1=x0-i1+C.xxx;vec3 x2=x0-i2+C.yyy;vec3 x3=x0-D.yyy;
+ i=mod289(i);
+ vec4 p=permute(permute(permute(i.z+vec4(0.,i1.z,i2.z,1.))+i.y+vec4(0.,i1.y,i2.y,1.))+i.x+vec4(0.,i1.x,i2.x,1.));
+ float n_=.142857142857;vec3 ns=n_*D.wyz-D.xzx;
+ vec4 j=p-49.*floor(p*ns.z*ns.z);vec4 x_=floor(j*ns.z);vec4 y_=floor(j-7.*x_);
+ vec4 x=x_*ns.x+ns.yyyy;vec4 y=y_*ns.x+ns.yyyy;vec4 h=1.-abs(x)-abs(y);
+ vec4 b0=vec4(x.xy,y.xy);vec4 b1=vec4(x.zw,y.zw);
+ vec4 s0=floor(b0)*2.+1.;vec4 s1=floor(b1)*2.+1.;vec4 sh=-step(h,vec4(0.));
+ vec4 a0=b0.xzyw+s0.xzyw*sh.xxyy;vec4 a1=b1.xzyw+s1.xzyw*sh.zzww;
+ vec3 p0=vec3(a0.xy,h.x);vec3 p1=vec3(a0.zw,h.y);vec3 p2=vec3(a1.xy,h.z);vec3 p3=vec3(a1.zw,h.w);
+ vec4 norm=taylorInvSqrt(vec4(dot(p0,p0),dot(p1,p1),dot(p2,p2),dot(p3,p3)));
+ p0*=norm.x;p1*=norm.y;p2*=norm.z;p3*=norm.w;
+ vec4 m=max(.6-vec4(dot(x0,x0),dot(x1,x1),dot(x2,x2),dot(x3,x3)),0.);m=m*m;
+ return 42.*dot(m*m,vec4(dot(p0,x0),dot(p1,x1),dot(p2,x2),dot(p3,x3)));}
+`;
+
+try{
+  if(!window.THREE) throw 0;
+  state.colA=new THREE.Color('#4a56ff'); state.colB=new THREE.Color('#141a7a');
+  state.tA=state.colA.clone(); state.tB=state.colB.clone();
+  renderer=new THREE.WebGLRenderer({canvas,antialias:true});
+  renderer.setPixelRatio(Math.min(devicePixelRatio,2));
+  renderer.setClearColor(0xdcdde6,1);
+  scene=new THREE.Scene();
+  camera=new THREE.PerspectiveCamera(38,1,.1,100); camera.position.set(0,0,6);
+  uniforms={uTime:{value:0},uAmp:{value:.25},uFreq:{value:1.2},uSpeed:{value:.35},
+    uMouse:{value:new THREE.Vector2()},uPulse:{value:0},uRings:{value:0},
+    uColA:{value:state.colA},uColB:{value:state.colB}};
+  const mat=new THREE.ShaderMaterial({uniforms,
+    vertexShader:noise+`
+      uniform float uTime,uAmp,uFreq,uSpeed,uPulse,uRings; uniform vec2 uMouse;
+      varying float vD; varying vec3 vN; varying vec3 vW;
+      float disp(vec3 p){
+        float n=snoise(p*uFreq+vec3(uTime*uSpeed));
+        float d=length(p.xy-uMouse*1.2);
+        float r=sin(d*10.-uTime*5.)*uRings*.1*smoothstep(2.,0.,d);
+        float m=smoothstep(1.3,0.,d)*.3;
+        return n*uAmp+r+m*uAmp+uPulse*.09*sin(uTime*14.+p.y*7.);
+      }
+      void main(){
+        vec3 p=position; vec3 nrm=normalize(p); float d=disp(nrm);
+        vec3 np=p+nrm*d;
+        vec3 t=normalize(cross(nrm,vec3(0.,1.,0.)+.0013)); vec3 b=normalize(cross(nrm,t));
+        float e=.012; vec3 pt=normalize(nrm+t*e), pb=normalize(nrm+b*e);
+        vec3 nt=pt*(1.25+disp(pt)), nb=pb*(1.25+disp(pb));
+        vN=normalize(normalMatrix*normalize(cross(nt-np,nb-np)));
+        vD=d; vW=np;
+        gl_Position=projectionMatrix*modelViewMatrix*vec4(np,1.);
+      }`,
+    fragmentShader:`
+      uniform vec3 uColA,uColB; uniform float uTime;
+      varying float vD; varying vec3 vN; varying vec3 vW;
+      vec3 iri(float t){return .5+.5*cos(6.2832*(t+vec3(0.,.33,.67)));}
+      void main(){
+        vec3 n=vN;
+        vec3 L=normalize(vec3(-.5,.9,.6));
+        float diff=max(dot(n,L),0.);
+        float fres=pow(1.-abs(n.z),2.2);
+        vec3 col=mix(uColB,uColA,clamp(diff*.85+vD*1.2+.15,0.,1.));
+        col=mix(col,iri(fres*.9+vD*1.5+uTime*.03),fres*.55);
+        col+=vec3(.86,.87,.9)*smoothstep(.55,1.,fres)*.35; // room light wrapping the rim
+        vec3 H=normalize(L+vec3(0.,0.,1.));
+        col+=pow(max(dot(n,H),0.),60.)*.9;
+        gl_FragColor=vec4(col,1.);
+      }`});
+  orb=new THREE.Mesh(new THREE.IcosahedronGeometry(1.25,72),mat); scene.add(orb);
+  const N=700,pos=new Float32Array(N*3);
+  for(let i=0;i<N;i++){const r=2.3+Math.random()*4,t=Math.random()*6.283,p=Math.acos(2*Math.random()-1);
+    pos[i*3]=r*Math.sin(p)*Math.cos(t);pos[i*3+1]=r*Math.sin(p)*Math.sin(t)*.6;pos[i*3+2]=r*Math.cos(p)-2;}
+  const pg=new THREE.BufferGeometry(); pg.setAttribute('position',new THREE.BufferAttribute(pos,3));
+  points=new THREE.Points(pg,new THREE.PointsMaterial({color:0x17182c,size:.016,transparent:true,opacity:.35,depthWrite:false}));
+  scene.add(points);
+}catch(e){renderer=null;canvas.style.background='radial-gradient(circle at 70% 45%,#4a56ff,#141a7a 22%,#dcdde6 40%)';}
+
+function resize(){ if(!renderer) return; const w=innerWidth,h=innerHeight;
+  renderer.setSize(w,h,false); camera.aspect=w/h; camera.updateProjectionMatrix(); }
+addEventListener('resize',resize); resize();
+
+/* per-scene shader settings: x, y, scale, amplitude, frequency, speed, ripples */
+const presets=[
+  [ .95, .25,1.15,.22,1.1,.30,0 ],  // hero, sits behind the headline
+  [ 1.15, 0,  .92,.08,.8, .18,0 ],  // 1: calm form
+  [-1.15, 0, 1.12,.46,1.7,.70,1 ],  // 2: bass pressure + ripples
+  [ 1.15, 0,  .85,.03,.6, .06,0 ],  // 3: still
+  [ 0,  -.15,1.05,.26,1.3,.40,.4]   // specs and after
+];
+const cur=presets[0].slice();
+
+/* cursor and pointer */
+const cursor=document.querySelector('.cursor'),dot=cursor.querySelector('.dot'),ring=cursor.querySelector('.ring');
+let cx=innerWidth/2,cy=innerHeight/2,rx=cx,ry=cy,lx=cx,ly=cy,pulse=0;
+addEventListener('pointermove',e=>{cx=e.clientX;cy=e.clientY;
+  state.tmx=cx/innerWidth*2-1; state.tmy=-(cy/innerHeight)*2+1;
+  state.speed=Math.min(1,state.speed+Math.hypot(cx-lx,cy-ly)/400); lx=cx; ly=cy;});
+addEventListener('pointerdown',()=>{pulse=1});
+document.querySelectorAll('a,button').forEach(el=>{
+  el.addEventListener('pointerenter',()=>cursor.classList.add('hot'));
+  el.addEventListener('pointerleave',()=>cursor.classList.remove('hot'));});
+document.querySelectorAll('.magnetic').forEach(b=>{
+  b.addEventListener('pointermove',e=>{ if(reduce) return; const r=b.getBoundingClientRect();
+    b.style.transform=`translate(${(e.clientX-r.left-r.width/2)*.3}px,${(e.clientY-r.top-r.height/2)*.4}px)`;});
+  b.addEventListener('pointerleave',()=>{b.style.transform='';});});
+
+/* finishes */
+document.querySelectorAll('.way').forEach(w=>w.addEventListener('click',()=>{
+  document.querySelectorAll('.way').forEach(x=>x.setAttribute('aria-pressed','false'));
+  w.setAttribute('aria-pressed','true'); state.finish=w.dataset.name; pulse=1;
+  if(state.tA){state.tA.set(w.dataset.a); state.tB.set(w.dataset.b);}
+}));
+const toast=document.getElementById('toast'); let tt;
+document.getElementById('reserve').addEventListener('click',()=>{
+  toast.textContent=`Reserved Orb One in ${state.finish}.`; toast.classList.add('show'); pulse=1;
+  clearTimeout(tt); tt=setTimeout(()=>toast.classList.remove('show'),2800);});
+
+/* scroll */
+const chapters=[...document.querySelectorAll('.chapter')];
+const ways=document.getElementById('colorways'),track=document.getElementById('track'),prog=document.getElementById('prog');
+const specs=document.getElementById('specs'); let counted=false;
+function onScroll(){
+  const vh=innerHeight; let idx=0;
+  chapters.forEach((c,i)=>{const r=c.getBoundingClientRect(); c.classList.toggle('on',r.top<vh*.55&&r.bottom>vh*.45); if(r.top<vh*.6) idx=i+1;});
+  if(specs.getBoundingClientRect().top<vh*.6) idx=4;
+  state.ch=idx;
+  const r=ways.getBoundingClientRect(), p=clamp(-r.top/(ways.offsetHeight-vh));
+  const max=Math.max(0,track.scrollWidth-innerWidth+32);
+  track.style.transform=`translateX(${-p*max}px)`; prog.style.transform=`scaleX(${p})`;
+  if(!counted&&specs.getBoundingClientRect().top<vh*.8){counted=true;countUp();}
+}
+addEventListener('scroll',onScroll,{passive:true}); onScroll();
+function countUp(){ if(reduce) return;
+  document.querySelectorAll('.count').forEach(el=>{const to=+el.dataset.to,t0=performance.now();
+    const step=t=>{const k=clamp((t-t0)/1300); el.textContent=Math.round(to*(1-Math.pow(1-k,3))); if(k<1) requestAnimationFrame(step);};
+    requestAnimationFrame(step);});}
+
+/* loop */
+const t0=performance.now();
+function frame(){
+  requestAnimationFrame(frame);
+  rx=lerp(rx,cx,.2); ry=lerp(ry,cy,.2);
+  dot.style.transform=`translate(${cx}px,${cy}px)`; ring.style.transform=`translate(${rx}px,${ry}px)`;
+  if(!renderer) return;
+  const t=(performance.now()-t0)/1000;
+  state.mx=lerp(state.mx,state.tmx,.06); state.my=lerp(state.my,state.tmy,.06);
+  state.speed*=.94; pulse*=.95;
+  const narrow=innerWidth<760, target=presets[state.ch];
+  for(let i=0;i<cur.length;i++) cur[i]=lerp(cur[i],target[i],.045);
+  const px=narrow?0:cur[0], py=narrow?(state.ch===0?.45:0):cur[1], sc=narrow?cur[2]*.7:cur[2];
+  orb.position.x=lerp(orb.position.x,px,.08); orb.position.y=lerp(orb.position.y,py,.08);
+  orb.scale.setScalar(sc*(1+pulse*.06));
+  orb.rotation.y=t*.08+state.mx*.5; orb.rotation.x=-state.my*.35;
+  const m=reduce?.3:1;
+  uniforms.uTime.value=reduce?t*.3:t;
+  uniforms.uAmp.value=(cur[3]+state.speed*.18)*m;
+  uniforms.uFreq.value=cur[4]; uniforms.uSpeed.value=cur[5];
+  uniforms.uRings.value=cur[6]*m; uniforms.uPulse.value=pulse*m;
+  uniforms.uMouse.value.set(state.mx-orb.position.x/3,state.my-orb.position.y/3);
+  state.colA.lerp(state.tA,.05); state.colB.lerp(state.tB,.05);
+  points.rotation.y=t*.015+state.mx*.08; points.rotation.x=state.my*.05;
+  renderer.render(scene,camera);
+}
+frame();
+})();
+</script>
+
+</html>

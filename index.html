@@ -1,0 +1,38 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>3D Website Concepts</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,400..900&display=swap">
+<style>
+:root{--bg:#e6e5e0;--ink:#16171a;--grey:#64666b;--rule:rgba(22,23,26,.18)}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:"Archivo",system-ui,sans-serif;line-height:1.5}
+.wrap{max-width:1100px;margin:0 auto;padding:72px max(16px,env(safe-area-inset-left,0px)) 56px max(16px,env(safe-area-inset-right,0px))}
+h1{font-weight:900;font-variation-settings:"wdth" 70;font-size:clamp(48px,9vw,112px);line-height:.88;letter-spacing:-.02em;margin:0;max-width:11ch}
+.lede{max-width:52ch;color:var(--grey);font-size:18px;margin:20px 0 48px}
+.list{list-style:none;margin:0;padding:0;border-top:2px solid var(--ink)}
+.list a{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.3fr);gap:8px 32px;padding:22px 4px;border-bottom:1px solid var(--rule);color:inherit;text-decoration:none;transition:background .2s,padding .3s}
+.list a:hover,.list a:focus-visible{background:var(--ink);color:var(--bg);padding-left:16px}
+.list a:hover p,.list a:focus-visible p{color:var(--bg)}
+.list h2{margin:0;font-weight:800;font-variation-settings:"wdth" 80;font-size:clamp(28px,4vw,44px);line-height:1}
+.list p{margin:0;color:var(--grey)}
+@media (max-width:700px){.list a{grid-template-columns:minmax(0,1fr)}}
+footer{margin-top:40px;color:var(--grey);font-size:14px}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <h1>Four interactive homepage concepts.</h1>
+  <p class="lede">Each one is a single HTML file built with Three.js and plain CSS and JavaScript. Open one and move, click and scroll.</p>
+  <ul class="list">
+    <li><a href="kova-orb.html"><h2>Kova Orb One</h2><p>Speaker brand. A shader-driven 3D orb reacts to the cursor and scroll, with a pinned horizontal finish picker.</p></a></li>
+    <li><a href="delta-bloom.html"><h2>Delta Bloom</h2><p>Music festival. 12,000 particles spell the name, morph into each stage and pulse to a beat made in the browser.</p></a></li>
+    <li><a href="hollis-clay.html"><h2>Hollis Clay Works</h2><p>Ceramics studio. Shape your own pot on a live potter's wheel, choose a glaze and fire it.</p></a></li>
+    <li><a href="pell-ostrom.html"><h2>Pell &amp; Ostrom</h2><p>Architecture practice. 2,500 concrete pins form each project's massing model and rise under your hand.</p></a></li>
+  </ul>
+  <footer>All brands are fictional, created as concept prototypes.</footer>
+</div>
+</body>
+</html>
